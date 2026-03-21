@@ -74,3 +74,19 @@ CREATE TABLE fuel_logs (
   cost NUMERIC NOT NULL,
   created_at TIMESTAMP DEFAULT now()
 );
+
+CREATE OR REPLACE FUNCTION set_vehicle_in_shop()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE vehicles 
+  SET status = 'in_shop'
+  WHERE id = NEW.vehicle_id;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER maintenance_insert_trigger
+AFTER INSERT ON maintenance_logs
+FOR EACH ROW
+EXECUTE FUNCTION set_vehicle_in_shop();
